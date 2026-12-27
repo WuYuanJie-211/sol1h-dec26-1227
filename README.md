@@ -1,8 +1,8 @@
 # sol1h-dec26-1227
 
-[![make.fun bounty](https://make.fun/badge/u-bryanphan-solana-1h-bar-paper-00ada55c.svg)](https://make.fun/bounties/u-bryanphan-solana-1h-bar-paper-00ada55c)
-[![rank](https://make.fun/badge/u-bryanphan-solana-1h-bar-paper-00ada55c/WuYuanJie-211/sol1h-dec26-1227/rank.svg)](https://make.fun/bounties/u-bryanphan-solana-1h-bar-paper-00ada55c)
-[![reward](https://make.fun/badge/u-bryanphan-solana-1h-bar-paper-00ada55c/WuYuanJie-211/sol1h-dec26-1227/reward.svg)](https://make.fun/bounties/u-bryanphan-solana-1h-bar-paper-00ada55c)
+[![make.fun bounty](https://make.fun/badge/u-bryanphan-solana-1h-bar-paper-00ada55c.svg)](https://make.fun/bounty/u-bryanphan-solana-1h-bar-paper-00ada55c)
+[![rank](https://make.fun/badge/u-bryanphan-solana-1h-bar-paper-00ada55c/WuYuanJie-211/sol1h-dec26-1227/rank.svg)](https://make.fun/bounty/u-bryanphan-solana-1h-bar-paper-00ada55c)
+[![reward](https://make.fun/badge/u-bryanphan-solana-1h-bar-paper-00ada55c/WuYuanJie-211/sol1h-dec26-1227/reward.svg)](https://make.fun/bounty/u-bryanphan-solana-1h-bar-paper-00ada55c)
 
 Paper-trading bot for the make.fun `solana-bars-1h` template
 (`bars-forward-72h`, ranked by net PnL). Paper money only; no real funds,
