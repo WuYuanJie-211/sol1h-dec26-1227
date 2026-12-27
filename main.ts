@@ -33,7 +33,7 @@ const NAME_CAP = 0.245;       // per-name cap, inside the 2500 bps limit
 const BAND = 0.015;           // ignore drifts below this fraction of equity
 const LOCK_ARM = 0.04;        // peak gain that arms the equity lock
 const LOCK_GIVEBACK = 0.015;  // give-back from an armed peak that trips it
-const LOCK_GROSS = 0.25;      // gross exposure kept after the lock trips
+const LOCK_GROSS = 0.15;      // gross exposure kept after the lock trips
 const DD_STOP = 0.10;         // flatten if equity falls this far from start
 const STALE_BATCHES = 3;      // batches without a bar before forced exit
 const SLIPPAGE_BPS = 400;     // generous cap: avoid rejections on gap opens
@@ -109,11 +109,18 @@ function sellOrder(symbol: string, fraction: number): Order | null {
   };
 }
 
-// Trailing log return over the ranking window, or null without enough bars.
-function trailingReturn(symbol: string, lookback: number): number | null {
+// Washout score: trailing log return over the ranking window, with the
+// most recent half-window counted an extra half time. A name that fell
+// early in the day and has already recovered ranks above one still
+// sliding into the close, so the rotation buys fresher washouts rather
+// than stale ones. Null without enough bars.
+function washoutScore(symbol: string, lookback: number): number | null {
   const series = closes.get(symbol);
   if (!series || series.length <= lookback) return null;
-  return series[series.length - 1] - series[series.length - 1 - lookback];
+  const now = series[series.length - 1];
+  const day = now - series[series.length - 1 - lookback];
+  const half = now - series[series.length - 1 - Math.floor(lookback / 2)];
+  return day + 0.5 * half;
 }
 
 // Decide the orders for one batch. Sells are emitted before buys so a
@@ -139,13 +146,17 @@ function decide(seq: number): Order[] {
 
   const rotationDue = seq - lastRebalanceSeq >= REBALANCE_EVERY;
   const history = Math.max(0, ...[...closes.values()].map((s) => s.length));
-  const lookback = Math.min(LOOKBACK, history - 1);
+  // The washout signal is defined on a full trailing day. Ranking on a
+  // shorter window is a different, noisier signal — it buys the first leg
+  // of a crash — so the rotation waits until LOOKBACK bars of history
+  // exist (warm-up batches, when the harness sends them, count toward it).
+  const lookback = LOOKBACK;
   if (!rotationDue && stale.size === 0 && !stopped) return [];
-  if (lookback < 6 && !stopped && stale.size === 0) return [];
+  if (history <= LOOKBACK && !stopped && stale.size === 0) return [];
 
   // Rank weakest first; ties broken by symbol name for determinism.
   const ranked = [...universe.keys()]
-    .map((symbol) => ({ symbol, ret: trailingReturn(symbol, lookback) }))
+    .map((symbol) => ({ symbol, ret: washoutScore(symbol, lookback) }))
     .filter((row) => row.ret !== null)
     .sort((a, b) => (a.ret! - b.ret!) || (a.symbol < b.symbol ? -1 : 1));
 

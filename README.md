@@ -26,7 +26,7 @@ Cross-sectional washout rotation over the seven hourly Solana assets
 Risk overlays, all causal and deterministic:
 
 - **Equity lock** — once peak equity is up at least 4% on starting capital,
-  a 1.5% give-back from that peak cuts gross exposure to about 25% for the
+  a 1.5% give-back from that peak cuts gross exposure to about 15% for the
   rest of the run, banking most of a prize-scale gain.
 - **Drawdown stop** — equity down 10% from start flattens everything, well
   inside the 25% guardrail.
